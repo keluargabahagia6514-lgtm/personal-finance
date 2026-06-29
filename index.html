@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💰 Keuanganku — Personal Finance</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="logo">💰 Keuanganku</div>
+    <ul class="nav-links">
+      <li><a href="#" class="nav-link active" data-page="dashboard">📊 Dashboard</a></li>
+      <li><a href="#" class="nav-link" data-page="transactions">💳 Transaksi</a></li>
+      <li><a href="#" class="nav-link" data-page="savings">🎯 Target Tabungan</a></li>
+      <li><a href="#" class="nav-link" data-page="advice">🤖 Saran AI</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <button id="exportBtn" class="btn-outline">📥 Export CSV</button>
+      <button id="importBtn" class="btn-outline">📤 Import CSV</button>
+      <input type="file" id="importFile" accept=".csv" hidden>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Dashboard Page -->
+    <section id="page-dashboard" class="page active">
+      <h1>Dashboard</h1>
+      <div class="summary-cards">
+        <div class="card card-income">
+          <div class="card-icon">📈</div>
+          <div class="card-info">
+            <span class="card-label">Pemasukan Bulan Ini</span>
+            <span class="card-value" id="totalIncome">Rp 0</span>
+          </div>
+        </div>
+        <div class="card card-expense">
+          <div class="card-icon">📉</div>
+          <div class="card-info">
+            <span class="card-label">Pengeluaran Bulan Ini</span>
+            <span class="card-value" id="totalExpense">Rp 0</span>
+          </div>
+        </div>
+        <div class="card card-balance">
+          <div class="card-icon">💎</div>
+          <div class="card-info">
+            <span class="card-label">Saldo</span>
+            <span class="card-value" id="totalBalance">Rp 0</span>
+          </div>
+        </div>
+        <div class="card card-savings">
+          <div class="card-icon">🎯</div>
+          <div class="card-info">
+            <span class="card-label">Total Target Tabungan</span>
+            <span class="card-value" id="totalSavingsTarget">Rp 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-container">
+          <h3>📊 Pengeluaran per Kategori</h3>
+          <canvas id="categoryChart"></canvas>
+        </div>
+        <div class="chart-container">
+          <h3>📈 Trend Bulanan</h3>
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-container full-width">
+        <h3>💰 Pemasukan vs Pengeluaran (6 Bulan Terakhir)</h3>
+        <canvas id="incomeVsExpenseChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Transactions Page -->
+    <section id="page-transactions" class="page">
+      <h1>Transaksi</h1>
+
+      <div class="form-container">
+        <h3 id="formTitle">➕ Tambah Transaksi</h3>
+        <form id="transactionForm">
+          <input type="hidden" id="editId" value="">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tipe</label>
+              <select id="txType" required>
+                <option value="expense">Pengeluaran</option>
+                <option value="income">Pemasukan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Jumlah (Rp)</label>
+              <input type="number" id="txAmount" placeholder="50000" min="1" required>
+            </div>
+            <div class="form-group">
+              <label>Tanggal</label>
+              <input type="date" id="txDate" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Kategori</label>
+              <select id="txCategory" required>
+                <optgroup label="Pengeluaran" id="expenseCategories">
+                  <option value="makanan">🍔 Makanan</option>
+                  <option value="transportasi">🚗 Transportasi</option>
+                  <option value="belanja">🛒 Belanja</option>
+                  <option value="tagihan">📄 Tagihan</option>
+                  <option value="hiburan">🎮 Hiburan</option>
+                  <option value="kesehatan">🏥 Kesehatan</option>
+                  <option value="pendidikan">📚 Pendidikan</option>
+                  <option value="lainnya">📦 Lainnya</option>
+                </optgroup>
+                <optgroup label="Pemasukan" id="incomeCategories">
+                  <option value="gaji">💼 Gaji</option>
+                  <option value="freelance">💻 Freelance</option>
+                  <option value="investasi">📈 Investasi</option>
+                  <option value="bonus">🎁 Bonus</option>
+                  <option value="lainnya_masuk">📦 Lainnya</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Keterangan</label>
+              <input type="text" id="txNote" placeholder="Makan siang di kantor">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" id="submitBtn">💾 Simpan</button>
+            <button type="button" class="btn-secondary" id="cancelEditBtn" style="display:none">✖ Batal</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="filter-bar">
+        <select id="filterType">
+          <option value="all">Semua Tipe</option>
+          <option value="income">Pemasukan</option>
+          <option value="expense">Pengeluaran</option>
+        </select>
+        <select id="filterMonth">
+          <option value="all">Semua Bulan</option>
+        </select>
+        <input type="text" id="searchTx" placeholder="🔍 Cari keterangan...">
+      </div>
+
+      <div class="table-container">
+        <table id="transactionTable">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Tipe</th>
+              <th>Kategori</th>
+              <th>Keterangan</th>
+              <th>Jumlah</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="transactionBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyTx">
+          <p>📭 Belum ada transaksi. Mulai catat keuangan Anda!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Savings Page -->
+    <section id="page-savings" class="page">
+      <h1>🎯 Target Tabungan</h1>
+
+      <div class="form-container">
+        <h3 id="savingsFormTitle">➕ Tambah Target</h3>
+        <form id="savingsForm">
+          <input type="hidden" id="editSavingsId" value="">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nama Target</label>
+              <input type="text" id="svName" placeholder="Dana Darurat" required>
+            </div>
+            <div class="form-group">
+              <label>Target (Rp)</label>
+              <input type="number" id="svTarget" placeholder="10000000" min="1" required>
+            </div>
+            <div class="form-group">
+              <label>Terkumpul (Rp)</label>
+              <input type="number" id="svCurrent" placeholder="0" min="0" value="0">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Deadline</label>
+              <input type="date" id="svDeadline">
+            </div>
+            <div class="form-group">
+              <label>Emoji</label>
+              <input type="text" id="svEmoji" placeholder="🎯" maxlength="2" value="🎯">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" id="savingsSubmitBtn">💾 Simpan</button>
+            <button type="button" class="btn-secondary" id="cancelSavingsEditBtn" style="display:none">✖ Batal</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="savings-grid" id="savingsGrid"></div>
+      <div class="empty-state" id="emptySavings">
+        <p>🎯 Belum ada target tabungan. Buat target pertama Anda!</p>
+      </div>
+    </section>
+
+    <!-- AI Advice Page -->
+    <section id="page-advice" class="page">
+      <h1>🤖 Saran Penghematan AI</h1>
+      <p class="subtitle">Analisis pola pengeluaran Anda dan dapatkan saran penghematan yang personal.</p>
+
+      <button class="btn-primary btn-large" id="generateAdviceBtn">🧠 Analisis Keuangan Saya</button>
+
+      <div class="advice-container" id="adviceContainer">
+        <div class="empty-state" id="emptyAdvice">
+          <p>🤖 Klik tombol di atas untuk mendapatkan saran penghematan berdasarkan data transaksi Anda.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal for adding to savings -->
+  <div class="modal-overlay" id="addToSavingsModal">
+    <div class="modal">
+      <h3>💰 Tambah Tabungan</h3>
+      <p id="modalSavingsName"></p>
+      <div class="form-group">
+        <label>Jumlah Tambahan (Rp)</label>
+        <input type="number" id="addSavingsAmount" placeholder="100000" min="1">
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" id="confirmAddSavings">💾 Tambah</button>
+        <button class="btn-secondary" id="cancelAddSavings">✖ Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
